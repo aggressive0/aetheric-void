@@ -17,7 +17,7 @@ function SceneLights() {
   return (
     <>
       <ambientLight intensity={2.0} />
-      <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
+      <Stars radius={100} depth={50} count={10000} factor={0.5} saturation={0} fade speed={1} />
       <directionalLight position={[0, 5, 5]} intensity={3} />
       <pointLight position={[-3, 2, 2]} color="#8b5cf6" intensity={10} />
       <pointLight position={[3, 2, 2]} color="#fbbf24" intensity={10} />

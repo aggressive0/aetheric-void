@@ -1,7 +1,7 @@
 ﻿"use client";
 
-import { Html, Sparkles, useTexture } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { Html, useTexture } from "@react-three/drei";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Group } from "three";
@@ -31,6 +31,7 @@ function CardMeshComponent({
 }: CardMeshProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const flipGroupRef = useRef<Group>(null);
+  const mouseTarget = useRef({ x: 0, y: 0 });
   const orientationLabel = data.isReversed ? "逆位" : "正位";
 
   const frontPath = resolveFrontTexturePath(data.cardIndex);
@@ -47,7 +48,9 @@ function CardMeshComponent({
     flipGroupRef.current.position.y =
       Math.sin(state.clock.elapsedTime * 2 + position[0]) * 0.1;
 
-    const targetRotation = isFlipped ? 0 : Math.PI;
+    const baseTarget = isFlipped ? 0 : Math.PI;
+    const tiltOffset = isFlipped ? mouseTarget.current.x * 0.06 : 0;
+    const targetRotation = baseTarget + tiltOffset;
     flipGroupRef.current.rotation.y = THREE.MathUtils.damp(
       flipGroupRef.current.rotation.y,
       targetRotation,
@@ -68,9 +71,32 @@ function CardMeshComponent({
     [isFlipped, data, onDetailOpen]
   );
 
+  const handlePointerMove = useCallback(
+    (e: ThreeEvent<PointerEvent>) => {
+      mouseTarget.current.x = e.pointer.x;
+      mouseTarget.current.y = e.pointer.y;
+    },
+    []
+  );
+
   return (
-    <group position={position} scale={1.3}>
-      <Sparkles count={30} scale={[3, 4, 1]} size={2} speed={0.4} opacity={0.5} color="#d4af37">
+    <group position={position} scale={1.3} onPointerMove={handlePointerMove}>
+      {/* ── 暖金灵光：卡牌正面内透神性之光 ── */}
+      <pointLight
+        position={[0, 0, 0.5]}
+        color="#b89b5e"
+        intensity={0.3}
+        distance={3}
+      />
+
+      {/* ── 暗紫虚空：卡牌背面冷光能量汲取 ── */}
+      <pointLight
+        position={[0, 0, -0.5]}
+        color="#3b0764"
+        intensity={0.25}
+        distance={3}
+      />
+
       {/* ── Html 悬浮文字挂载在外层 group，确保逆位时文字依然正向可读 ── */}
       <Html transform center position={[0, 1.8, 0.1]}>
         <div
@@ -119,7 +145,6 @@ function CardMeshComponent({
           />
         </mesh>
       </group>
-    </Sparkles>
     </group>
   );
 }
