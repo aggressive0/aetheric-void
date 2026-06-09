@@ -1,0 +1,128 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #b89b5e33 transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(184, 155, 94, 0.2);
+    border-radius: 2px;
+  }
+}
+
+@keyframes stardust-float {
+  0%, 100% {
+    opacity: 0;
+    transform: translateY(0) translateX(0);
+  }
+  20% {
+    opacity: 0.6;
+  }
+  40% {
+    opacity: 0.2;
+    transform: translateY(-20px) translateX(10px);
+  }
+  60% {
+    opacity: 0.5;
+    transform: translateY(-10px) translateX(-15px);
+  }
+  80% {
+    opacity: 0.15;
+    transform: translateY(-30px) translateX(5px);
+  }
+}
+
+@keyframes stardust-drift {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) scale(0.6);
+  }
+  15% {
+    opacity: 0.7;
+  }
+  35% {
+    opacity: 0.3;
+    transform: translateY(var(--drift-y, -30px)) translateX(var(--drift-x, 15px)) scale(1);
+  }
+  55% {
+    opacity: 0.6;
+  }
+  75% {
+    opacity: 0.15;
+    transform: translateY(calc(var(--drift-y, -30px) * 1.6)) translateX(calc(var(--drift-x, 15px) * -0.6)) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--drift-y, -30px) * 2)) translateX(calc(var(--drift-x, 15px) * 0.8)) scale(0.4);
+  }
+}
+
+
+@keyframes void-breath {
+  0%, 100% {
+    opacity: 0.94;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  .animate-void-breath {
+    animation: void-breath 6s ease-in-out infinite;
+  }
+}
+
+@layer utilities {
+  .bg-void-noise {
+    background-color: #0a0a0f;
+    background-image:
+      radial-gradient(ellipse at 50% 20%, rgba(184, 155, 94, 0.04) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 100%, rgba(18, 8, 26, 0.9) 0%, transparent 50%);
+    position: relative;
+  }
+
+  .bg-void-noise::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+
+  /* ── 黑魔法羊皮纸背景：径向渐变 + 噪点纹理叠加 ── */
+  .bg-void-parchment {
+    background:
+      radial-gradient(ellipse at center, #1a0b2e 0%, #0a0a0f 60%, #000000 100%);
+    position: relative;
+  }
+
+  .bg-void-parchment::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    mix-blend-mode: overlay;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+}
