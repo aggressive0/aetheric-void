@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿"use client";
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿"use client";
 
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
@@ -94,6 +94,7 @@ export default function HomePage() {
   );
   const shuffleDeck = useTarotStore((s) => s.shuffleDeck);
   const setSelectedSpread = useTarotStore((s) => s.setSelectedSpread);
+  const confirmDraw = useTarotStore((s) => s.confirmDraw);
   const reset = useTarotStore((s) => s.reset);
 
   const [isShuffling, setIsShuffling] = useState(false);
@@ -212,6 +213,20 @@ export default function HomePage() {
     [slotCount, filledCount]
   );
 
+  const canConfirm = useMemo(() => {
+    if (filledCount < slotCount) return false;
+    for (const slot of slots) {
+      if (!slot) return false;
+      if (slot.index < 0 || slot.index >= CARD_COUNT) return false;
+    }
+    return true;
+  }, [slots, filledCount, slotCount]);
+
+  const handleConfirmDraw = useCallback(() => {
+    if (!canConfirm) return;
+    confirmDraw();
+  }, [canConfirm, confirmDraw]);
+
   // ── Stage: Spread Selection ──
   if (appStage === "spread-selection") {
     return (
@@ -290,8 +305,9 @@ export default function HomePage() {
 
             {/* Card Slider */}
             <div className="space-y-2">
-              <motion.div
-                className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3"
+              <div className="w-full max-w-full px-4">
+                <motion.div
+                className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [-webkit-overflow-scrolling:touch]"
                 variants={shuffleContainerVariants}
                 animate={isShuffling ? "shuffle" : "idle"}
               >
@@ -325,6 +341,7 @@ export default function HomePage() {
                   );
                 })}
               </motion.div>
+              </div>
               <p className="select-none text-center text-[10px] tracking-[0.15em] text-mystic/30">
                 共 {CARD_COUNT} 张 · 滑动浏览
               </p>
@@ -367,6 +384,43 @@ export default function HomePage() {
                 SEEK
               </button>
             </motion.div>
+
+            {/* ── 凝聚星体意识 (CONFIRM DRAW) ── */}
+            <div className="flex justify-center">
+              <motion.button
+                type="button"
+                onClick={handleConfirmDraw}
+                disabled={!canConfirm}
+                className={`select-none rounded-sm border px-8 py-4 font-serif text-sm tracking-[0.25em] transition-all duration-500 ${
+                  canConfirm
+                    ? "border-gold/60 bg-transparent text-gold shadow-[0_0_24px_rgba(212,175,55,0.15)] hover:border-gold hover:text-[#e5c279] hover:shadow-[0_0_36px_rgba(212,175,55,0.3)]"
+                    : "cursor-not-allowed border-gold/10 bg-transparent text-gold/20"
+                }`}
+                whileHover={canConfirm ? { scale: 1.02 } : {}}
+                whileTap={canConfirm ? { scale: 0.98 } : {}}
+              >
+                {canConfirm ? (
+                  <motion.span
+                    className="inline-block"
+                    animate={{ opacity: [0.6, 1, 0.6] }}
+                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                  >
+                    ✧ CONFIRM DRAW ✧
+                  </motion.span>
+                ) : (
+                  <span>✧ CONFIRM DRAW ✧</span>
+                )}
+                <motion.p
+                  className="mt-1 select-none text-[10px] tracking-[0.2em] text-gold/30"
+                  animate={canConfirm ? { opacity: [0.3, 0.6, 0.3] } : { opacity: 0.2 }}
+                  transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  {canConfirm
+                    ? "凝聚星体意识"
+                    : `${filledCount} / ${slotCount} · 待选满`}
+                </motion.p>
+              </motion.button>
+            </div>
 
             {/* Actions */}
             <div className="flex items-center justify-center gap-8">

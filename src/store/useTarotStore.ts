@@ -55,6 +55,7 @@ export interface TarotStoreState {
   removeCardByVisualNumber: (visualNumber: number) => void;
   setSlotByVisualNumber: (slot: number, visualNumber: number | null) => void;
   setSelectedSpread: (spread: SpreadInfo) => void;
+  confirmDraw: () => void;
   openDetail: (card: SelectedCardPreview) => void;
   closeDetail: () => void;
   reset: () => void;
@@ -129,7 +130,6 @@ export const useTarotStore = create<TarotStoreState>((set, get) => ({
     set({
       slots: next,
       selectedIndices: syncSelectedIndices(next),
-      appStage: nextFilled >= maxSlots ? "reading" : get().appStage,
     });
   },
 
@@ -182,9 +182,10 @@ export const useTarotStore = create<TarotStoreState>((set, get) => ({
     set({
       slots: next,
       selectedIndices: syncSelectedIndices(next),
-      appStage: nextFilled >= maxSlots ? "reading" : get().appStage,
     });
   },
+
+  confirmDraw: () => set({ appStage: "reading" }),
 
   openDetail: (card: SelectedCardPreview) => set({ activeDetailCard: card }),
   closeDetail: () => set({ activeDetailCard: null }),
