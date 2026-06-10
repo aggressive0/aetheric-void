@@ -1,11 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import HiddenPoster from "@/components/HiddenPoster";
 import PosterContent from "@/components/PosterContent";
 import { usePoster } from "@/hooks/usePoster";
-import { getPosterDimensions, type SpreadType } from "@/lib/posterSlots";
+import { getPosterDimensions, isMassiveSpread, type SpreadType } from "@/lib/posterSlots";
 import type { SelectedCardPreview } from "@/types/tarot";
 
 export interface PosterPreviewModalProps {
@@ -54,19 +54,21 @@ export default function PosterPreviewModal({
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [bgLoaded, setBgLoaded] = useState(false);
 
-  const handleBgLoaded = useCallback(() => setBgLoaded(true), []);
+  const handleBgLoaded = () => setBgLoaded(true);
 
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+  const handleMouseMove = (e: React.MouseEvent) => {
     const x = (e.clientX / window.innerWidth - 0.5) * 24;
     const y = (e.clientY / window.innerHeight - 0.5) * 16;
     setParallax({ x, y });
-  }, []);
+  };
 
+  const massive = isMassiveSpread(spreadType);
   const dims = getPosterDimensions(spreadType);
   const posterW = parseInt(dims.width, 10);
   const posterH = parseInt(dims.height, 10);
-  // 横版 1600×900 统一缩放
-  const previewScale = 0.55;
+
+  // 长图模式下缩小预览比例以适应屏幕
+  const previewScale = massive ? 0.28 : 0.55;
 
   const saveReady = bgLoaded && !capturing;
 
@@ -146,11 +148,11 @@ export default function PosterPreviewModal({
             }}
           />
 
-          {/* 海报预览区 — 宽银幕横版 */}
-          <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 py-10">
+          {/* 海报预览区 */}
+          <div className={`relative z-10 flex h-full flex-col items-center justify-center px-6 ${massive ? "py-4" : "py-10"}`}>
             <div className="mb-6 text-center">
               <p className="font-serif text-[10px] tracking-[0.35em] text-gold/50">
-                ✧ THE CHRONICLE · WIDESCREEN ✧
+                {massive ? "✧ THE CODEX · SCROLL OF FATE ✧" : "✧ THE CHRONICLE · WIDESCREEN ✧"}
               </p>
               <h2 className="mt-2 font-serif text-xl tracking-[0.2em] text-gold">
                 宿命海报
@@ -181,7 +183,7 @@ export default function PosterPreviewModal({
               ✕
             </button>
 
-            {/* 保存按钮 · 底部中央 — bgLoaded 前禁止点击 */}
+            {/* 保存按钮 · 底部中央 */}
             <div className="pointer-events-auto absolute bottom-8 left-1/2 -translate-x-1/2">
               <button
                 type="button"

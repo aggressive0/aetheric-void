@@ -3,10 +3,13 @@ import type { SelectedCardPreview } from "@/types/tarot";
 
 const CARD_COUNT = 78;
 
+export type SpreadKey = "daily" | "timeflow" | "crossroads" | "horseshoe" | "relationship" | "celtic_cross" | "zodiac";
+
 export interface SpreadInfo {
   name: string;
   description: string;
   cardCount: number;
+  spreadKey: SpreadKey;
 }
 
 export type AppStage = "spread-selection" | "card-drawing" | "reading";

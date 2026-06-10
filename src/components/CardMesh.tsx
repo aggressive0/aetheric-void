@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Html, useTexture } from "@react-three/drei";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -6,6 +6,7 @@ import { memo, useCallback, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Group } from "three";
 import { SHARED_CARD_GEOMETRY } from "@/components/cardShared";
+import type { Vec3 } from "@/components/cardShared";
 import type { SelectedCardPreview } from "@/types/tarot";
 
 const COS_BASE = "https://2018928-1413600525.cos.ap-guangzhou.myqcloud.com/images";
@@ -22,12 +23,15 @@ export interface CardMeshProps {
   position: readonly [number, number, number];
   data: SelectedCardPreview;
   onDetailOpen: (data: SelectedCardPreview) => void;
+  /** 凯尔特十字等阵法额外旋转 (e.g. [0, 0, PI/2] 垂直交叉) */
+  extraRotation?: Vec3;
 }
 
 function CardMeshComponent({
   position,
   data,
   onDetailOpen,
+  extraRotation = [0, 0, 0],
 }: CardMeshProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const flipGroupRef = useRef<Group>(null);
@@ -115,35 +119,37 @@ function CardMeshComponent({
         </div>
       </Html>
 
-      <group ref={flipGroupRef} onClick={handleClick}>
-        {/* ── 正面 mesh：逆位时 Z 轴旋转 180° ── */}
-        <mesh
-          geometry={SHARED_CARD_GEOMETRY}
-          position={[0, 0, 0.005]}
-          rotation={[0, 0, data.isReversed ? Math.PI : 0]}
-        >
-          <meshStandardMaterial
-            map={frontMap}
-            color="#ffffff"
-            roughness={0.4}
-            metalness={0.6}
-            toneMapped={false}
-          />
-        </mesh>
+      <group rotation={[...extraRotation] as [number, number, number]}>
+        <group ref={flipGroupRef} onClick={handleClick}>
+          {/* ── 正面 mesh：逆位时 Z 轴旋转 180° ── */}
+          <mesh
+            geometry={SHARED_CARD_GEOMETRY}
+            position={[0, 0, 0.005]}
+            rotation={[0, 0, data.isReversed ? Math.PI : 0]}
+          >
+            <meshStandardMaterial
+              map={frontMap}
+              color="#ffffff"
+              roughness={0.4}
+              metalness={0.6}
+              toneMapped={false}
+            />
+          </mesh>
 
-        {/* ── 背面 mesh ── */}
-        <mesh
-          geometry={SHARED_CARD_GEOMETRY}
-          position={[0, 0, -0.005]}
-          rotation={[0, Math.PI, 0]}
-        >
-          <meshStandardMaterial
-            map={backMap}
-            color="#ffffff"
-            roughness={0.4}
-            metalness={0.6}
-          />
-        </mesh>
+          {/* ── 背面 mesh ── */}
+          <mesh
+            geometry={SHARED_CARD_GEOMETRY}
+            position={[0, 0, -0.005]}
+            rotation={[0, Math.PI, 0]}
+          >
+            <meshStandardMaterial
+              map={backMap}
+              color="#ffffff"
+              roughness={0.4}
+              metalness={0.6}
+            />
+          </mesh>
+        </group>
       </group>
     </group>
   );

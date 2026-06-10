@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import type { SpreadInfo } from "@/store/useTarotStore";
 
-type IconType = "star" | "triangle" | "cross" | "horseshoe";
+type IconType = "star" | "triangle" | "cross" | "horseshoe" | "pentagon" | "knot" | "circle";
 
 const SPREADS: (SpreadInfo & { en: string; icon: IconType })[] = [
   {
@@ -11,6 +11,7 @@ const SPREADS: (SpreadInfo & { en: string; icon: IconType })[] = [
     en: "DAILY RESONANCE",
     description: "静心抽取一张牌，映照今日的内在指引与能量流向。",
     cardCount: 1,
+    spreadKey: "daily",
     icon: "star",
   },
   {
@@ -18,6 +19,7 @@ const SPREADS: (SpreadInfo & { en: string; icon: IconType })[] = [
     en: "TIME FLOW",
     description: "过去、现在、未来 — 三张牌揭示命运之流的因果脉络。",
     cardCount: 3,
+    spreadKey: "timeflow",
     icon: "triangle",
   },
   {
@@ -25,6 +27,7 @@ const SPREADS: (SpreadInfo & { en: string; icon: IconType })[] = [
     en: "CROSSROADS",
     description: "面对两难抉择时，五张牌照亮两条路径各自的阴影与曙光。",
     cardCount: 5,
+    spreadKey: "crossroads",
     icon: "cross",
   },
   {
@@ -32,7 +35,32 @@ const SPREADS: (SpreadInfo & { en: string; icon: IconType })[] = [
     en: "HORSESHOE",
     description: "七张牌拱卫命运之弧 — 从过去根基到最终结果的全景推演。",
     cardCount: 7,
+    spreadKey: "horseshoe",
     icon: "horseshoe",
+  },
+  {
+    name: "关系牌阵",
+    en: "RELATIONSHIP",
+    description: "左你右彼，中央交汇 — 七张牌揭示双人心灵的真实共振与裂隙。",
+    cardCount: 7,
+    spreadKey: "relationship",
+    icon: "pentagon",
+  },
+  {
+    name: "凯尔特十字",
+    en: "CELTIC CROSS",
+    description: "塔罗界的 CT 扫描 — 十张牌全景解剖人生重大转折的核心张力。",
+    cardCount: 10,
+    spreadKey: "celtic_cross",
+    icon: "knot",
+  },
+  {
+    name: "黄道十二宫",
+    en: "ZODIAC",
+    description: "十二宫位环形星盘 — 年度运势全领域检视，从自我到业力无所遁形。",
+    cardCount: 12,
+    spreadKey: "zodiac",
+    icon: "circle",
   },
 ];
 
@@ -83,6 +111,34 @@ function SpreadIcon({ type }: { type: IconType }) {
           <line x1="12" y1="10" x2="12" y2="18" stroke="#d4af37" strokeWidth="0.6" opacity="0.4" />
         </svg>
       );
+    case "pentagon":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <polygon
+            points="12,1 21,7 18,19 6,19 3,7"
+            stroke="#d4af37"
+            strokeWidth="1"
+            fill="none"
+            opacity="0.7"
+          />
+          <line x1="12" y1="1" x2="12" y2="19" stroke="#d4af37" strokeWidth="0.4" opacity="0.3" />
+        </svg>
+      );
+    case "knot":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="#d4af37" strokeWidth="1" fill="none" opacity="0.7" />
+          <line x1="12" y1="2" x2="12" y2="22" stroke="#d4af37" strokeWidth="0.6" opacity="0.4" />
+          <line x1="2" y1="12" x2="22" y2="12" stroke="#d4af37" strokeWidth="0.6" opacity="0.4" />
+        </svg>
+      );
+    case "circle":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="#d4af37" strokeWidth="1" fill="none" opacity="0.7" />
+          <circle cx="12" cy="12" r="3" stroke="#d4af37" strokeWidth="0.6" fill="none" opacity="0.4" />
+        </svg>
+      );
   }
 }
 
@@ -113,9 +169,11 @@ export default function SpreadSelector({ onSelect }: SpreadSelectorProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: 0.3 }}
-        className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-12 gap-6 w-full max-w-7xl mx-auto"
       >
-        {SPREADS.map((spread, i) => (
+        {SPREADS.map((spread, i) => {
+          const gridClass = i < 4 ? "col-span-12 md:col-span-3" : "col-span-12 md:col-span-4";
+          return (
           <motion.button
             key={spread.name}
             type="button"
@@ -125,7 +183,7 @@ export default function SpreadSelector({ onSelect }: SpreadSelectorProps) {
             whileHover={{ y: -6, scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onSelect(spread)}
-            className="group flex w-64 flex-col gap-6 rounded-sm border border-[#d4af37]/30 bg-[#12081a]/60 px-8 py-10 transition-all duration-300 hover:border-[#d4af37]/60 hover:shadow-[0_0_40px_rgba(212,175,55,0.12)]"
+            className={`group flex flex-col gap-6 rounded-sm border border-[#d4af37]/30 bg-[#12081a]/60 px-8 py-10 transition-all duration-300 hover:border-[#d4af37]/60 hover:shadow-[0_0_40px_rgba(212,175,55,0.12)] ${gridClass}`}
           >
             {/* ── Icon Box ── */}
             <div className="flex h-12 w-12 items-center justify-center rounded-sm border border-[#d4af37]/20 bg-[#0a0a0f]/50">
@@ -155,7 +213,8 @@ export default function SpreadSelector({ onSelect }: SpreadSelectorProps) {
             {/* ── Bottom accent line ── */}
             <div className="mt-auto h-px w-full bg-gradient-to-r from-transparent via-[#d4af37]/15 to-transparent transition-all duration-300 group-hover:via-[#d4af37]/30" />
           </motion.button>
-        ))}
+        );
+        })}
       </motion.div>
     </div>
   );

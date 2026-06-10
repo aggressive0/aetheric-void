@@ -1,4 +1,4 @@
-﻿﻿"use client";
+﻿﻿﻿﻿﻿﻿"use client";
 
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
@@ -70,6 +70,14 @@ function getPromptText(slotCount: number, filledCount: number): string {
   if (slotCount === 5) return "✧ CROSSROADS DECISION ✧";
   if (slotCount === 7) return "✧ THE HORSESHOE FATE ✧";
   return `✧ SELECT ${slotCount} CARDS ✧`;
+}
+
+/** 将 cardCount 安全映射为 SpreadType */
+function toSpreadType(cardCount: number): SpreadType {
+  if (cardCount === 1 || cardCount === 3 || cardCount === 5 || cardCount === 7 || cardCount === 10 || cardCount === 12) {
+    return cardCount as SpreadType;
+  }
+  return 3; // fallback
 }
 
 export default function HomePage() {
@@ -216,16 +224,18 @@ export default function HomePage() {
   return (
     <main
       className={`relative bg-void-parchment ${
-        isDrawing
-          ? "min-h-screen w-screen overflow-x-hidden overflow-y-auto pb-32"
-          : "flex h-screen w-screen flex-col overflow-hidden"
+        isReading
+          ? "min-h-screen w-screen overflow-x-hidden overflow-y-auto"
+          : isDrawing
+            ? "min-h-screen w-screen overflow-x-hidden overflow-y-auto pb-32"
+            : "flex h-screen w-screen flex-col overflow-hidden"
       }`}
     >
       {/* ── 深渊呼吸叠加层 ── */}
-      <div className="animate-void-breath pointer-events-none absolute inset-0 z-0 bg-void-parchment" />
+      <div className="animate-void-breath pointer-events-none fixed inset-0 z-0 bg-void-parchment" />
 
       {/* ── CSS 星尘点阵 ── */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div className="absolute left-[10%] top-[15%] h-[2px] w-[2px] rounded-full bg-gold/30" style={{ animation: "stardust-float 6s ease-in-out infinite", animationDelay: "0s" }} />
         <div className="absolute left-[25%] top-[8%] h-[1px] w-[1px] rounded-full bg-gold/25" style={{ animation: "stardust-drift 8s ease-in-out infinite", animationDelay: "1.2s", ["--drift-y" as string]: "-40px", ["--drift-x" as string]: "20px" }} />
         <div className="absolute left-[45%] top-[22%] h-[2px] w-[2px] rounded-full bg-gold/20" style={{ animation: "stardust-float 7s ease-in-out infinite", animationDelay: "2.5s" }} />
@@ -321,7 +331,7 @@ export default function HomePage() {
             </div>
 
             {/* ── 神圣几何法阵卡槽 (1/3/5/7 自动适配) ── */}
-            <SpreadLayout2D slotCount={slotCount} slots={slots} />
+            <SpreadLayout2D slotCount={slotCount} slots={slots} spreadKey={selectedSpread?.spreadKey ?? "timeflow"} />
 
             {/* ── Seek Input ── */}
             <motion.div
@@ -379,22 +389,73 @@ export default function HomePage() {
         )}
       </AnimatePresence>
 
-      {/* ── 3D Scene ── */}
-      <div className="relative z-0 min-h-0 flex-1">
+      {/* ── 3D 霸屏 Canvas — h-screen, 阅读态独占首屏 ── */}
+      <section
+        className={`relative z-0 shrink-0 ${
+          isReading ? "h-screen" : "min-h-0 flex-1"
+        }`}
+      >
         {isReading && sceneCards.length > 0 && (
-          <TarotScene cards={sceneCards} />
+          <TarotScene
+            cards={sceneCards}
+            spreadKey={selectedSpread?.spreadKey ?? "timeflow"}
+          />
         )}
-      </div>
 
-      {/* ── Reading Panel ── */}
+        {/* ── 滚动提示箭头（仅阅读态）── */}
+        {isReading && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.5, duration: 0.8 }}
+            className="pointer-events-none absolute bottom-8 left-1/2 z-20 -translate-x-1/2"
+          >
+            <motion.div
+              animate={{ y: [0, 10, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              className="flex flex-col items-center gap-2"
+            >
+              <span className="font-serif text-[10px] tracking-[0.25em] text-gold/40">
+                SCROLL TO REVEAL
+              </span>
+              <div className="flex flex-col items-center gap-1">
+                <motion.div
+                  animate={{ opacity: [0.3, 0.8, 0.3] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0 }}
+                  className="h-4 w-[1px] bg-gold/30"
+                />
+                <motion.div
+                  animate={{ opacity: [0.2, 0.7, 0.2] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
+                  className="h-4 w-[1px] bg-gold/25"
+                />
+                <motion.div
+                  animate={{ opacity: [0.1, 0.5, 0.1] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+                  className="h-4 w-[1px] bg-gold/20"
+                />
+              </div>
+              <motion.span
+                animate={{ opacity: [0.3, 0.7, 0.3], y: [0, 3, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                className="font-serif text-lg text-gold/40"
+              >
+                ↓
+              </motion.span>
+            </motion.div>
+          </motion.div>
+        )}
+      </section>
+
+      {/* ── Reading Panel — 位于霸屏 Canvas 正下方，需滚动才能看到 ── */}
       <AnimatePresence>
         {isReading && previews !== null && (
-          <motion.div
+          <motion.section
             key="reading"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: "easeOut", delay: 0.3 }}
-            className="pointer-events-auto relative z-10 h-72 shrink-0 overflow-y-auto border-t border-gold/10 bg-black/40 backdrop-blur-md"
+            className="pointer-events-auto relative z-10 border-t border-gold/10 bg-black/40 backdrop-blur-md"
           >
             <div className="flex flex-col gap-6 p-6">
               <div className="flex gap-6">
@@ -456,7 +517,7 @@ export default function HomePage() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </motion.section>
         )}
       </AnimatePresence>
 
@@ -469,7 +530,7 @@ export default function HomePage() {
           isOpen={posterOpen}
           onClose={() => setPosterOpen(false)}
           drawnCards={sceneCards}
-          spreadType={selectedSpread.cardCount as SpreadType}
+          spreadType={toSpreadType(selectedSpread.cardCount)}
         />
       )}
     </main>
