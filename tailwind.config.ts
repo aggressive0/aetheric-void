@@ -21,8 +21,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ["Cinzel", "Playfair Display", "Georgia", "serif"],
-        body: ["Inter", "system-ui", "sans-serif"],
+        serif: ["var(--font-cinzel)", "Cinzel", "Playfair Display", "Georgia", "serif"],
+        body: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
       },
     },
   },
