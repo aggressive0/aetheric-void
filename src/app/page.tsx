@@ -4,9 +4,11 @@ import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { buildPreview } from "@/lib/tarotData";
+import { CARDBACK_URL } from "@/lib/posterImages";
 import { useTarotStore } from "@/store/useTarotStore";
 import CardDetailModal from "@/components/CardDetailModal";
 import PosterPreviewModal from "@/components/PosterPreviewModal";
+import ShuffleRitual, { RITUAL_MS } from "@/components/ShuffleRitual";
 import SpreadLayout2D from "@/components/SpreadLayout2D";
 import SpreadSelector from "@/components/SpreadSelector";
 import type { SpreadType } from "@/lib/posterSlots";
@@ -26,8 +28,6 @@ const TarotScene = dynamic(
 );
 
 const CARD_COUNT = 78;
-const CARDBACK_URL =
-  "https://2018928-1413600525.cos.ap-guangzhou.myqcloud.com/images/cardback.png";
 
 // ── 多米诺骨牌波浪式洗牌动效 ──
 const shuffleContainerVariants = {
@@ -159,10 +159,11 @@ export default function HomePage() {
   );
 
   const handleShuffle = useCallback(() => {
+    if (isShuffling) return;
     setIsShuffling(true);
     shuffleDeck();
-    setTimeout(() => setIsShuffling(false), 1600);
-  }, [shuffleDeck]);
+    setTimeout(() => setIsShuffling(false), RITUAL_MS);
+  }, [isShuffling, shuffleDeck]);
 
   const handleSeekInputChange = useCallback(
     (slotIndex: number, raw: string) => {
@@ -379,7 +380,12 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={handleShuffle}
-                className="h-9 rounded-sm border border-gold/30 bg-transparent px-5 font-serif text-xs tracking-[0.2em] text-gold/70 transition-colors hover:border-gold/60 hover:text-gold"
+                disabled={isShuffling}
+                className={`h-9 rounded-sm border bg-transparent px-5 font-serif text-xs tracking-[0.2em] transition-colors ${
+                  isShuffling
+                    ? "cursor-not-allowed border-gold/10 text-gold/30"
+                    : "border-gold/30 text-gold/70 hover:border-gold/60 hover:text-gold"
+                }`}
               >
                 SEEK
               </button>
@@ -427,7 +433,8 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={handleShuffle}
-                className="select-none font-serif text-xs tracking-[0.2em] text-mystic/60 transition-colors hover:text-gold"
+                disabled={isShuffling}
+                className="select-none font-serif text-xs tracking-[0.2em] text-mystic/60 transition-colors hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
               >
                 洗 牌
               </button>
@@ -573,6 +580,11 @@ export default function HomePage() {
             </div>
           </motion.section>
         )}
+      </AnimatePresence>
+
+      {/* ── Shuffle Ritual Overlay ── */}
+      <AnimatePresence>
+        {isShuffling && <ShuffleRitual key="ritual" />}
       </AnimatePresence>
 
       {/* ── Detail Modal ── */}
